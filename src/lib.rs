@@ -173,6 +173,13 @@ pub use lsm_tree::{
     CompressionType, KvPair, KvSeparationOptions, SeqNo, Slice, UserKey, UserValue,
 };
 
+/// Prefix extractors for prefix-aware filtering
+pub mod prefix {
+    pub use lsm_tree::prefix::{
+        FixedLengthExtractor, FixedPrefixExtractor, PrefixExtractor, SharedPrefixExtractor,
+    };
+}
+
 /// Utility functions
 pub mod util {
     pub use lsm_tree::util::{prefix_to_range, prefixed_range};

@@ -78,6 +78,10 @@ pub struct CreateOptions {
     pub kv_separation_opts: Option<KvSeparationOptions>,
 
     pub(crate) compaction_filter_factory: Option<Arc<dyn CompactionFilterFactory>>,
+
+    /// Optional prefix extractor for prefix-aware filtering.
+    #[doc(hidden)]
+    pub prefix_extractor: Option<lsm_tree::prefix::SharedPrefixExtractor>,
 }
 
 impl Default for CreateOptions {
@@ -126,6 +130,8 @@ impl Default for CreateOptions {
             kv_separation_opts: None,
 
             compaction_filter_factory: None,
+
+            prefix_extractor: None,
         }
     }
 }
@@ -372,6 +378,8 @@ impl CreateOptions {
             kv_separation_opts: blob_opts.transpose()?,
 
             compaction_filter_factory: None,
+
+            prefix_extractor: None,
         })
     }
 
@@ -679,6 +687,16 @@ impl CreateOptions {
     #[must_use]
     pub fn data_block_size_policy(mut self, policy: BlockSizePolicy) -> Self {
         self.data_block_size_policy = policy;
+        self
+    }
+
+    /// Sets the prefix extractor for prefix-aware filtering.
+    ///
+    /// When set, the table writer will add extracted prefixes to filters
+    /// instead of full keys, enabling efficient prefix-based queries.
+    #[must_use]
+    pub fn prefix_extractor(mut self, extractor: lsm_tree::prefix::SharedPrefixExtractor) -> Self {
+        self.prefix_extractor = Some(extractor);
         self
     }
 }

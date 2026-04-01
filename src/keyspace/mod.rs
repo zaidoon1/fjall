@@ -39,7 +39,7 @@ pub fn apply_to_base_config(
     config: lsm_tree::Config,
     our_config: &CreateOptions,
 ) -> lsm_tree::Config {
-    config
+    let mut config = config
         // .level_count(our_config.level_count)
         .data_block_size_policy(our_config.data_block_size_policy.clone())
         .data_block_compression_policy(our_config.data_block_compression_policy.clone())
@@ -54,7 +54,13 @@ pub fn apply_to_base_config(
         .index_block_partitioning_policy(our_config.index_block_partitioning_policy.clone())
         .filter_block_partitioning_policy(our_config.filter_block_partitioning_policy.clone())
         .filter_policy(our_config.filter_policy.clone())
-        .with_compaction_filter_factory(our_config.compaction_filter_factory.clone())
+        .with_compaction_filter_factory(our_config.compaction_filter_factory.clone());
+
+    if let Some(ref extractor) = our_config.prefix_extractor {
+        config = config.prefix_extractor(extractor.clone());
+    }
+
+    config
 }
 
 pub struct KeyspaceInner {
